@@ -14,6 +14,8 @@ export interface Profile {
   tagline: Text;
   /** Ruta del CV dentro de /public. */
   cvUrl: string;
+  /** Documentos que se pueden abrir y descargar desde el móvil (el CV primero). */
+  documents: { title: Text; url: string }[];
   /** Ruta de la foto en /public. Si está vacía se muestra una tarjeta reservada para la foto. */
   portrait: string;
   /** Etiquetas cortas de enfoque que aparecen en la bienvenida. */

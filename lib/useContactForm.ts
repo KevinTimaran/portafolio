@@ -1,13 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { profile } from '@/data/profile';
+import { deliverMessage } from '@/lib/contact';
 import { useLanguage } from '@/lib/i18n';
 
 export type ContactState = { kind: 'idle' | 'sending' | 'sent' | 'error'; message?: string };
 
 /**
- * Lógica del formulario de contacto, compartida por el libro y por la app del móvil.
+ * Lógica del formulario de contacto de la versión clásica (el chat del móvil usa la misma entrega).
  * Envía con Formspree si hay ID; si no, abre el correo del visitante con el mensaje listo.
  */
 export function useContactForm() {
@@ -26,34 +26,12 @@ export function useContactForm() {
       setState({ kind: 'error', message: f.missing });
       return;
     }
-
-    if (profile.formspreeId) {
-      setState({ kind: 'sending' });
-      try {
-        const response = await fetch(`https://formspree.io/f/${profile.formspreeId}`, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: data,
-        });
-        if (!response.ok) throw new Error(String(response.status));
-        form.reset();
-        setState({ kind: 'sent', message: f.sent(name) });
-      } catch {
-        setState({ kind: 'error', message: f.failed });
-      }
-      return;
-    }
-
-    if (profile.email) {
-      const subject = encodeURIComponent(f.subject(name));
-      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+    setState({ kind: 'sending' });
+    const result = await deliverMessage({ name, email, message }, f);
+    if (result.kind === 'sent' || result.kind === 'mail') {
       form.reset();
-      setState({ kind: 'sent', message: f.mailOpened(name) });
-      return;
-    }
-
-    setState({ kind: 'error', message: f.notConnected });
+      setState({ kind: 'sent', message: result.message });
+    } else setState({ kind: 'error', message: result.message });
   }
 
   return { state, handleSubmit };
