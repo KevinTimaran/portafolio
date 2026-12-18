@@ -18,6 +18,10 @@ export const profile: Profile = {
     en: 'If you can imagine it, you can create it.',
   },
   cvUrl: '/cv.pdf',
+  documents: [
+    { title: { es: 'Currículum (CV)', en: 'Résumé (CV)' }, url: '/cv.pdf' },
+    { title: { es: 'Hoja de vida completa', en: 'Full résumé' }, url: '/hoja-de-vida.pdf' },
+  ],
   portrait: '/assets/kevin-portrait.jpg', // Vacío = tarjeta «foto próximamente».
   focus: [
     'Backend',
